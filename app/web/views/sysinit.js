@@ -103,7 +103,7 @@ export default {
               title: '确认写入 GitHub 凭据', confirmLabel: '写入钥匙串',
               body: el('div', {}, [
                 el('p', { text: `用户名：${username}` }),
-                el('p', { class: 'muted', text: 'Token 将仅写入 macOS 钥匙串（git credential-osxkeychain），不落盘、不进日志。' }),
+                el('p', { class: 'muted', text: 'Token 将仅写入 rimeKit 钥匙串（git credential-osxkeychain），不落盘、不进日志。' }),
               ]),
             });
             if (!ok) return;
@@ -124,7 +124,7 @@ export default {
           el('div', { class: 'field', style: 'margin:0' }, [el('span', { class: 'muted', style: 'font-size:12px', text: 'Token' }), st.tokenInput]),
           btn,
         ]),
-        el('div', { class: 'muted', text: '🔒 Token 仅写入 macOS 钥匙串，不落盘、不经过任何配置文件；提交后输入框立即清空。' }),
+        el('div', { class: 'muted', text: '🔒 Token 仅写入 rimeKit 钥匙串，不落盘、不经过任何配置文件；提交后输入框立即清空。' }),
       ]), { light: d.tokenExists ? 'ok' : 'warn' });
     }
 

@@ -51,7 +51,7 @@ export async function credentialExists() {
   return (await readCredential()) !== null;
 }
 
-// 写入 GitHub 凭据到 macOS 钥匙串（等价 `git credential-osxkeychain store`）。
+// 写入 GitHub 凭据到 rimeKit 钥匙串（等价 `git credential-osxkeychain store`）。
 export function storeCredential(username, token) {
   const stdin = `protocol=https\nhost=github.com\nusername=${String(username)}\npassword=${String(token)}\n\n`;
   return run(['credential-osxkeychain', 'store'], { stdin, timeoutMs: TIMEOUT_MS });

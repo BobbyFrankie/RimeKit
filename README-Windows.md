@@ -13,9 +13,9 @@
 > 都没找到时会提示用 `winget install OpenJS.NodeJS.LTS` 安装。
 > 若 PowerShell 执行策略被限制，`启动.cmd` 已带 `-ExecutionPolicy Bypass`，无需改系统设置。
 
-## 这一版改了什么（对照上游 macOS 版）
+## 这一版改了什么（对照上游 rimeKit 版）
 
-| 位置 | macOS（上游） | Windows（本版） |
+| 位置 | rimeKit（上游） | Windows（本版） |
 | --- | --- | --- |
 | 用户目录 | `~/Library/Rime` | 注册表 `HKCU\Software\Rime\Weasel\RimeUserDir`，回退 `%APPDATA%\Rime`（你这台是 `D:\Program Files (x86)\Rime\UserData`） |
 | 外观文件 | `squirrel.yaml` / `squirrel.custom.yaml` | `weasel.yaml` / `weasel.custom.yaml` |
@@ -29,7 +29,7 @@
 | 停止输入法（备份用） | `ps` + `kill` | `WeaselServer.exe /quit` |
 | 打开目录 | `open` | `explorer.exe` |
 | 进程回收 | `kill(-pid)` | `taskkill /PID <n> /T /F` |
-| 模块 | 含系统初始化 / 解隔离 / LibreTV | 这三个强依赖 macOS，已从清单下线；保留 **Rime 输入法** + **备份中心** + 自更新 |
+| 模块 | 含系统初始化 / 解隔离 / LibreTV | 这三个强依赖 rimeKit，已从清单下线；保留 **Rime 输入法** + **备份中心** + 自更新 |
 
 顺带修了上游两个真 bug：`trailingYamlComment` / `findPatchLine` 被引用但从没定义（一写入外观就 `is not defined`），本版补齐并让新键追加在 `patch:` 块末尾、缩进与已有键对齐。
 
@@ -72,7 +72,7 @@ RimeKit-Windows/
 │  ├─ server.js                    HTTP 服务（端口 18080，占用自动顺延）
 │  ├─ lib/paths.js                 ★ 平台路径层（Windows 主要改动集中在这）
 │  ├─ lib/rime.js                  ★ Rime 业务（外观/方案/词库/语法模型）
-│  └─ web/                         卡片式单页 UI（与 macOS 版同一份）
+│  └─ web/                         卡片式单页 UI（与 rimeKit 版同一份）
 └─ README-Windows.md
 ```
 

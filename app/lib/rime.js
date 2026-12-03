@@ -1203,7 +1203,7 @@ function grammarDownloadStep() {
           // 归成 NET_UNREACHABLE（而不是 CMD_FAILED）：界面按它提示「检查网络 / 代理」
           throw new AppError(ERR.NET_UNREACHABLE, '万象模型下载失败，可稍后重试', err && err.detail);
         }
-        // 常驻进程 rename 可能被 macOS 拒（EPERM，见 store.js writeJsonSafe 同款注释）→ 降级复制
+        // 常驻进程 rename 可能被 rimeKit 拒（EPERM，见 store.js writeJsonSafe 同款注释）→ 降级复制
         try {
           fs.renameSync(tmp, target);
         } catch (err) {
@@ -1541,7 +1541,7 @@ function writeRiceBaseline(ctx, sha) {
 
 /** codeload 的 zip 会多包一层 `<repo>-<branch>/`，解压后拆掉它。 */
 function peelSingleTopDir(dir) {
-  const names = fs.readdirSync(dir).filter((n) => n !== '__MACOSX');
+  const names = fs.readdirSync(dir).filter((n) => n !== '__rimeKitX');
   if (names.length === 1) {
     const only = path.join(dir, names[0]);
     if (fs.statSync(only).isDirectory()) return only;

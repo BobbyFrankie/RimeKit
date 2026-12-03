@@ -145,7 +145,7 @@ const actions = {
         // git credential-osxkeychain store：Token 经 stdin 传入，绝不写入日志/文件
         const res = await git.storeCredential(username, token);
         if (res.code !== 0) throw new AppError(ERR.CMD_FAILED, '写入钥匙串失败', res.stderr.trim());
-        ctx.log('ok', 'GitHub Token 已写入 macOS 钥匙串（仅钥匙串，无任何落盘）');
+        ctx.log('ok', 'GitHub Token 已写入 rimeKit 钥匙串（仅钥匙串，无任何落盘）');
       },
     }],
   },

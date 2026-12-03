@@ -1,7 +1,7 @@
 // 路径与可执行文件的唯一来源。其他文件不得自行拼接这些路径。
 // 本文件只用 node:fs/path/os/url + 只读的注册表查询；唯一的子进程出口是 lib/exec.js。
 //
-// ★ Windows 移植版：macOS 分支保留（darwin 下行为与上游一致），
+// ★ Windows 移植版：rimeKit 分支保留（darwin 下行为与上游一致），
 //   win32 分支把 Squirrel/鼠须管 换成 Weasel/小狼毫，把 ~/Library/Rime 换成注册表里的用户目录。
 
 import fs from 'node:fs';
@@ -101,7 +101,7 @@ export const SEVENZIP_BIN = IS_WIN ? path.join(WEASEL_HOME, '7z.exe') : null;
 export const SQUIRREL_APP = '/Library/Input Methods/Squirrel.app';
 export const SQUIRREL_PLIST = path.join(SQUIRREL_APP, 'Contents', 'Info.plist');
 /** 兼容旧名：win32 下指向 WeaselServer.exe，darwin 下指向 Squirrel 可执行 */
-export const SQUIRREL_BIN = IS_WIN ? WEASEL_SERVER : path.join(SQUIRREL_APP, 'Contents', 'MacOS', 'Squirrel');
+export const SQUIRREL_BIN = IS_WIN ? WEASEL_SERVER : path.join(SQUIRREL_APP, 'Contents', 'rimeKit', 'Squirrel');
 /** librime 插件目录（官方 pkg 里在 Contents/Frameworks/rime-plugins） */
 export const SQUIRREL_PLUGINS = path.join(SQUIRREL_APP, 'Contents', 'Frameworks', 'rime-plugins');
 /** librime-lua 插件：万象的处理器/翻译器全是 lua，缺它整包跑不起来 */
@@ -109,7 +109,7 @@ export const SQUIRREL_LUA = path.join(SQUIRREL_PLUGINS, 'librime-lua.dylib');
 /** 打包版参数与 librime 上游不同（-e <dict> <out>），且以 cwd 作用户目录 */
 export const RIME_DICT_MANAGER = IS_WIN
   ? path.join(WEASEL_HOME, 'rime_dict_manager.exe')
-  : path.join(SQUIRREL_APP, 'Contents', 'MacOS', 'rime_dict_manager');
+  : path.join(SQUIRREL_APP, 'Contents', 'rimeKit', 'rime_dict_manager');
 
 // 自身（自更新）
 export const REPO_DIR = path.resolve(APP_DIR, '..');

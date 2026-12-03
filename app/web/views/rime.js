@@ -1,6 +1,6 @@
 // MacKit · Rime 输入法（视图）
 
-/** 平台差异：Windows = 小狼毫 Weasel，macOS = 鼠须管 Squirrel（后端 status.weaselHome 非空即 Windows） */
+/** 平台差异：Windows = 小狼毫 Weasel，rimeKit = 鼠须管 Squirrel（后端 status.weaselHome 非空即 Windows） */
 const isWin = (s) => !!(s && s.weaselHome);
 const frontName = (s) => (isWin(s) ? '小狼毫' : '鼠须管');
 const cfgName = (s) => (isWin(s) ? 'weasel.yaml' : 'squirrel.yaml');

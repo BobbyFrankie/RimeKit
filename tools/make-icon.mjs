@@ -8,7 +8,7 @@
  * 用法（只需 Node，无需安装任何东西）：
  *   node tools/make-icon.mjs          → 生成 assets/rimekit-icon-1024.png
  *
- * 再由 macOS 自带工具打成 .icns（本脚本不调用子进程，保持零依赖）：
+ * 再由 rimeKit 自带工具打成 .icns（本脚本不调用子进程，保持零依赖）：
  *   mkdir -p /tmp/RimeKit.iconset
  *   for pair in "16 icon_16x16" "32 icon_16x16@2x" "32 icon_32x32" "64 icon_32x32@2x" \
  *               "128 icon_128x128" "256 icon_128x128@2x" "256 icon_256x256" \
@@ -19,7 +19,7 @@
  *   cp assets/rimekit-icon-1024.png /tmp/RimeKit.iconset/icon_512x512@2x.png
  *   iconutil -c icns /tmp/RimeKit.iconset -o assets/RimeKit.icns
  *
- * 设计：遵循 macOS Big Sur 图标规范 —— 1024×1024 画布，内容区 824×824 居中，
+ * 设计：遵循 rimeKit Big Sur 图标规范 —— 1024×1024 画布，内容区 824×824 居中，
  *       圆角半径 185.4；蓝色对角渐变 + 白色「工具箱」（箱体 + 提手 + 盖缝）。
  *       渲染用 SDF（有符号距离场）+ 覆盖率抗锯齿，无需 canvas 之类的依赖。
  */

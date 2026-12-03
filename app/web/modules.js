@@ -1,7 +1,7 @@
 // MacKit · 模块清单（**前后端唯一事实源**）
 //
-// ★ Windows 移植版：上游的 sysinit（macOS 系统初始化）、unseal（Gatekeeper 解隔离）、
-//   libretv（macOS 上的常驻 Node 服务）都强依赖 macOS，在 Windows 上没有对等物，
+// ★ Windows 移植版：上游的 sysinit（rimeKit 系统初始化）、unseal（Gatekeeper 解隔离）、
+//   libretv（rimeKit 上的常驻 Node 服务）都强依赖 rimeKit，在 Windows 上没有对等物，
 //   因此不再挂进清单 —— 前端侧边栏与后端路由都由这份清单派生，删条目即彻底下线。
 export const MODULES = Object.freeze([
   {
