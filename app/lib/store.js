@@ -1,4 +1,4 @@
-// MacKit · 持久化层
+// RimeKit · 持久化层
 
 import fs from 'node:fs';
 import path from 'node:path';
@@ -53,7 +53,7 @@ function listFiles(dir, ext) {
   } catch { return []; }
 }
 
-// ~/.mackit/webdav.json
+// ~/.rimekit/webdav.json
 
 const WEBDAV_DEFAULTS = Object.freeze({ url: '', username: '', password: '', allowInsecureTLS: false, version: 1 });
 

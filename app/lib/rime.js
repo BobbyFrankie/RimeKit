@@ -1,4 +1,4 @@
-// MacKit · Rime 输入法管家（后端模块）
+// RimeKit · Rime 输入法管家（后端模块）
 
 import fs from 'node:fs';
 import path from 'node:path';
@@ -431,7 +431,7 @@ function readGrammarModels() {
       .filter((f) => f.endsWith('.gram'))
       .map((f) => {
         let size = 0;
-        try { size = fs.statSync(paths.RIME_DIR + '/' + f).size; } catch { /* 文件刚被删等，忽略 */ }
+        try { size = fs.statSync(path.join(paths.RIME_DIR, f)).size; } catch { /* 文件刚被删等，忽略 */ }
         return { name: f, size };
       })
       .sort((a, b) => a.name.localeCompare(b.name));
@@ -580,9 +580,12 @@ function writeAppearanceConfig(ctx, skin, layoutDef) {
   ctx.log('ok', '外观配置已更新');
 }
 
-// —— 自定义外观：在 xx.custom.yaml 的 patch 里建一款 mackit_custom 皮肤 + 覆盖 style 数值 ——
-const CUSTOM_SCHEME_ID = 'mackit_custom';
-const CUSTOM_SCHEME_NAME = '自定义 · MacKit';
+// —— 自定义外观：在 xx.custom.yaml 的 patch 里建一款 rimekit_custom 皮肤 + 覆盖 style 数值 ——
+const CUSTOM_SCHEME_ID = 'rimekit_custom';
+// 旧版已写入用户配置的皮肤 ID：只用于识别，不自动改写用户文件。
+const LEGACY_CUSTOM_SCHEME_ID = 'mackit_custom';
+const isCustomScheme = (id) => id === CUSTOM_SCHEME_ID || id === LEGACY_CUSTOM_SCHEME_ID;
+const CUSTOM_SCHEME_NAME = '自定义 · RimeKit';
 const CUSTOM_STATE = path.join(paths.CACHE_DIR, 'custom-appearance.json');
 // 可调的 4 个数值项：字号 / 编号字号在 style 下，圆角 / 边框在 style.layout 下（Weasel 的真实结构）
 const CUSTOM_NUMS = Object.freeze([
@@ -708,7 +711,7 @@ async function queryCustomAppearance() {
   const fallbackId = (skins.schemes[0] && skins.schemes[0].id) || '';
   const base = (saved.base && skins.schemes.some((s) => s.id === saved.base))
     ? saved.base
-    : (activeId && activeId !== CUSTOM_SCHEME_ID ? activeId : fallbackId);
+    : (activeId && !isCustomScheme(activeId) ? activeId : fallbackId);
   const baseSkin = skins.schemes.find((s) => s.id === base)
     || skins.schemes.find((s) => s.id === activeId) || null;
   const seedColors = (baseSkin && baseSkin.colors) || {};
@@ -745,7 +748,7 @@ async function queryCustomAppearance() {
   return {
     schemeId: CUSTOM_SCHEME_ID,
     schemeName: CUSTOM_SCHEME_NAME,
-    active: activeId === CUSTOM_SCHEME_ID,
+    active: isCustomScheme(activeId),
     base,
     colors,
     nums,
@@ -765,8 +768,8 @@ function normalizeCustomInput(params) {
   const rawBase = String(params.base == null ? '' : params.base).trim();
   const activeId = readCurrentAppearance().skin || '';
   let base = rawBase;
-  if (!base || base === CUSTOM_SCHEME_ID || !skins.schemes.some((s) => s.id === base)) {
-    base = (activeId && activeId !== CUSTOM_SCHEME_ID) ? activeId : ((skins.schemes[0] && skins.schemes[0].id) || '');
+  if (!base || isCustomScheme(base) || !skins.schemes.some((s) => s.id === base)) {
+    base = (activeId && !isCustomScheme(activeId)) ? activeId : ((skins.schemes[0] && skins.schemes[0].id) || '');
   }
   const colors = {};
   const srcColors = params.colors && typeof params.colors === 'object' ? params.colors : {};
@@ -801,7 +804,7 @@ function writeCustomAppearance(ctx, state) {
   let text = readBeforeOverwrite(paths.RIME_CUSTOM);
   const prefix = `preset_color_schemes/${CUSTOM_SCHEME_ID}`;
   text = patchYaml(text, `${prefix}/name`, CUSTOM_SCHEME_NAME);
-  text = patchYaml(text, `${prefix}/author`, 'MacKit');
+  text = patchYaml(text, `${prefix}/author`, 'RimeKit');
   // 固定 abgr：同一个字面量换 format 就会整片错色，所以自己声明而不是跟着基准皮肤走
   text = patchYaml(text, `${prefix}/color_format`, 'abgr');
   for (const [field, hex] of Object.entries(state.colors)) {
@@ -872,7 +875,7 @@ function dictLocalState() {
  */
 async function githubApiJson(url, desc) {
   const res = await exec.run('curl', ['-sSL', '--max-time', '30',
-    '-H', 'User-Agent: MacKit', '-H', 'Accept: application/vnd.github+json', url],
+    '-H', 'User-Agent: RimeKit', '-H', 'Accept: application/vnd.github+json', url],
   { timeoutMs: 45_000 });
   const body = String(res.stdout || '');
   if (/rate limit exceeded/i.test(body)) {
@@ -1019,7 +1022,7 @@ const GRAMMAR_MODEL_NAME = 'wanxiang-lts-zh-hans.gram';
 const GRAMMAR_REPO = 'amzxyz/rime-wanxiang-data';
 const GRAMMAR_MODEL_URL = `https://github.com/${GRAMMAR_REPO}/releases/download/LTS/${GRAMMAR_MODEL_NAME}`;
 const GRAMMAR_RELEASE_API = `https://api.github.com/repos/${GRAMMAR_REPO}/releases/tags/LTS`;
-function grammarModelPath() { return paths.RIME_DIR + '/' + GRAMMAR_MODEL_NAME; }
+function grammarModelPath() { return path.join(paths.RIME_DIR, GRAMMAR_MODEL_NAME); }
 
 // —— 语法模型开关（按方案独立）——
 // 模型文件是共享的一个 .gram，但「用不用」写在每个方案自己的配置里：
@@ -1672,7 +1675,7 @@ const actions = {
             ensureSchemaVisible(ctx, schema, '万象拼音');
             if (schema) {
               ctx.log('info', `按 F4 或 Ctrl+~ 选「${WANXIANG_SCHEMA_NAMES[schema] || '万象拼音'}」`);
-              if (riceInstalledSchema()) ctx.log('info', '雾凇拼音仍在方案选单里，随时可按 F4 切过去');
+              if (riceInstalledSchema()) ctx.log('info', '检测到雾凇方案文件，请检查 F4 选单与部署结果');
             }
           },
         },

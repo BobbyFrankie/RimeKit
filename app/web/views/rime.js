@@ -1,11 +1,11 @@
-// MacKit · Rime 输入法（视图）
+// RimeKit · Rime 输入法（视图）
 
 /** 平台差异：Windows = 小狼毫 Weasel，rimeKit = 鼠须管 Squirrel（后端 status.weaselHome 非空即 Windows） */
 const isWin = (s) => !!(s && s.weaselHome);
 const frontName = (s) => (isWin(s) ? '小狼毫' : '鼠须管');
 const cfgName = (s) => (isWin(s) ? 'weasel.yaml' : 'squirrel.yaml');
 const customName = (s) => (isWin(s) ? 'weasel.custom.yaml' : 'squirrel.custom.yaml');
-const rimeDirLabel = (s) => (s && s.dir) || '~/Library/Rime';
+const rimeDirLabel = (s) => (s && s.dir) || (isWin(s) ? 'D:\\Program Files (x86)\\Rime\\UserData' : '~/Library/Rime');
 const sourceLabel = (s, src) => {
   const map = isWin(s)
     ? { squirrel: 'weasel.yaml', build: 'build/weasel.yaml', degraded: '降级（仅名称）' }
@@ -211,7 +211,7 @@ export default {
         wanxiangRow(),
         el('div', { style: 'height:1px; background:var(--border); margin:10px 0' }),
         riceRow(),
-        el('div', { class: 'muted', style: 'margin-top:10px', text: `下载后解压进 ${rimeDirLabel(st)} 并自动部署，压缩包不留。万象走官方整包，雾凇直接跟 main 分支；两套共用目录、可并存，装谁谁置顶，另一套仍在选单里可 F4 切换，想换回默认点「启用」即可。*.custom.yaml 与 *.userdb 不覆盖。` }),
+        el('div', { class: 'muted', style: 'margin-top:10px', text: `下载后解压进 ${rimeDirLabel(st)} 并自动部署，压缩包不留。万象走官方整包，雾凇直接跟 main 分支；两套共用目录，同名文件可能被覆盖，安装前请完整备份用户目录；安装后检查 F4 选单与部署结果。根目录已有 *.custom.yaml 与 *.userdb 一般会保留。` }),
       ]));
     }
 
@@ -429,8 +429,8 @@ export default {
         body: el('div', {}, [
           el('p', { class: 'muted', text: `将从 GitHub 拉 main 分支最新快照解压到 ${rimeDirLabel(S.status || {})}，主方案「${labelText}」置顶，随后重新部署。` }),
           el('p', { class: 'muted section', text: '不用官方 release 包（已长期不发版）：装完会记下上游提交号，之后有新提交能提醒。' }),
-          el('p', { class: 'muted section', text: '与万象共用目录：会覆盖 default.yaml 等同名文件；已装万象的话，两套方案仍都留在选单里，装完可用 F4 或 Ctrl+~ 切换。想让切回的那套重新变成默认，点它的「启用」即可，不用重装。' }),
-          el('p', { class: 'muted section', text: '*.custom.yaml 与 *.userdb 不覆盖。' }),
+          el('p', { class: 'muted section', text: '与万象共用目录：会覆盖 default.yaml 等同名文件，可能影响原有方案或选单。请先完整备份用户目录，安装后检查 F4 选单和部署结果。' }),
+          el('p', { class: 'muted section', text: '根目录已有 *.custom.yaml 与 *.userdb 在复制发行包时会保留；其他自定义文件可能被覆盖。' }),
           el('p', { class: 'muted section', text: `装完按 F4 或 Ctrl+~ 选「${labelText}」。` }),
         ]),
       });
@@ -488,7 +488,7 @@ export default {
         body: el('div', {}, [
           el('p', { class: 'muted', text: `将下载「${labelText}」整包并解压到 ${rimeDirLabel(S.status || {})}，随后重新部署。` }),
           el('p', { class: 'muted section', text: '缺语法模型时（约 400MB）会顺带下载一次。' }),
-          el('p', { class: 'muted section', text: '*.custom.yaml 与 *.userdb 不覆盖，其余同名文件直接覆盖。已装雾凇的话，两套方案仍都留在选单里，装完可用 F4 或 Ctrl+~ 切换；想让切回的那套重新变成默认，点它的「启用」即可，不用重装。' }),
+          el('p', { class: 'muted section', text: '根目录已有 *.custom.yaml 与 *.userdb 在复制发行包时会保留；其余同名文件可能被覆盖，影响雾凇或方案选单。请先完整备份用户目录，安装后检查 F4 选单和部署结果。' }),
           el('p', { class: 'muted section', text: `装完按 F4 或 Ctrl+~ 选「${labelText}」。` }),
         ]),
       });
@@ -608,7 +608,7 @@ export default {
             ? `本地词库版本 ${d.version || '未知'}${d.syncAt ? ` · 同步于 ${fmtWhen(d.syncAt)}` : ''}`
             : '未安装（先装雾凇拼音）' })]),
         dictUpstreamLine(),
-        el('div', { class: 'muted', style: 'margin-top:6px', text: '版本号是上游写进词典文件头的日期，上游加词不一定改它；是否最新看的是与上游文件的逐字节比对。只覆盖 *.dict.yaml / cn_dicts / en_dicts，方案文件、*.custom.yaml、用户词库都不动，旧词典自动备份。' }),
+        el('div', { class: 'muted', style: 'margin-top:6px', text: '版本号是上游写进词典文件头的日期，上游加词不一定改它；是否最新看的是与上游文件的大小比对。只覆盖 *.dict.yaml / cn_dicts / en_dicts，方案文件、*.custom.yaml、用户词库都不动，旧词典自动备份。' }),
       ]));
     }
 
@@ -660,7 +660,7 @@ export default {
         confirmLabel: '下载并更新',
         body: el('div', {}, [
           el('p', { class: 'muted', text: `从 GitHub 拉 rime-ice main 快照，只把词典文件覆盖进 ${rimeDirLabel(S.status || {})}，然后重新部署。` }),
-          el('p', { class: 'muted section', text: `本地当前 ${d.version || '未知'}${d.upstream ? ` · 上游 ${fmtDay(Date.parse(d.upstream.date))}` : ''}；旧词典会先备份到 .mackit\\backup\\dict-<时间>` }),
+          el('p', { class: 'muted section', text: `本地当前 ${d.version || '未知'}${d.upstream ? ` · 上游 ${fmtDay(Date.parse(d.upstream.date))}` : ''}；旧词典会先备份到 .rimekit\\cache\\backup\\dict-<时间>` }),
           el('p', { class: 'muted section', text: '用户词库（*.userdb）、方案文件、你的 *.custom.yaml 都不会被覆盖。' }),
         ]),
       });
@@ -987,7 +987,7 @@ export default {
       // 字体：候选 / 编号 / 注释，输入框 + 本机字体下拉（datalist），改完即时换预览字体
       const fontRow = el('div', { class: 'row', style: 'gap:var(--space-4); flex-wrap:wrap' });
       const fontAttr = {
-        list: 'mackit-fonts', placeholder: 'Microsoft YaHei',
+        list: 'rimekit-fonts', placeholder: 'Microsoft YaHei',
         style: 'width:190px; padding:3px 6px; border:1px solid var(--border); border-radius:4px; background:var(--bg-elev); color:inherit',
       };
       for (const f of (c.fontFields || [])) {
@@ -1003,7 +1003,7 @@ export default {
         ]));
       }
       fontRow.append(el('span', { class: 'muted', style: 'font-size:11px', text: '（下拉是本机已装字体，也可手输）' }));
-      const fontDatalist = el('datalist', { id: 'mackit-fonts' });
+      const fontDatalist = el('datalist', { id: 'rimekit-fonts' });
       for (const name of (c.fontList || [])) fontDatalist.append(el('option', { value: name }));
 
       const preview = draftSkin();

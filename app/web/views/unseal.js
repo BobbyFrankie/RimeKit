@@ -1,4 +1,4 @@
-// MacKit · 应用解隔离（视图）
+// RimeKit · 应用解隔离（视图）
 
 export default {
   id: 'unseal',

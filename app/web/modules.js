@@ -1,4 +1,4 @@
-// MacKit · 模块清单（**前后端唯一事实源**）
+// RimeKit · 模块清单（**前后端唯一事实源**）
 //
 // ★ Windows 移植版：上游的 sysinit（rimeKit 系统初始化）、unseal（Gatekeeper 解隔离）、
 //   libretv（rimeKit 上的常驻 Node 服务）都强依赖 rimeKit，在 Windows 上没有对等物，
@@ -22,7 +22,7 @@ export const MODULES = Object.freeze([
   {
     // 没有独立页面、也不占侧边栏：入口是**顶栏**的版本号胶囊（见 app.js 的 initUpdateChip）。
     id: 'selfupdate',
-    title: 'MacKit 自更新',
+    title: 'RimeKit 自更新',
     icon: null,
     view: null,
     backend: 'selfupdate.js',

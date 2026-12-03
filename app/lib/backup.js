@@ -1,4 +1,4 @@
-// MacKit · 备份中心（后端模块）：把 Rime 用户数据备份到 WebDAV，或从中恢复。
+// RimeKit · 备份中心（后端模块）：把 Rime 用户数据备份到 WebDAV，或从中恢复。
 // 只装四类：自造词 / 词频 / 万象手动排序（*.userdb）与自定义短语表。
 // 方案、词库、皮肤、语法模型都能重新下载，不进包；备份只存云端，不落本地文件。
 
@@ -218,7 +218,7 @@ const actions = {
           },
         },
         {
-          id: 'stop', title: '关闭鼠须管',
+          id: 'stop', title: paths.IS_WIN ? '关闭小狼毫' : '关闭鼠须管',
           run: async (ctx) => { await stopSquirrel(ctx); },
         },
         {

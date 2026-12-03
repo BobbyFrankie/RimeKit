@@ -1,4 +1,4 @@
-// MacKit · LibreTV（后端模块）
+// RimeKit · LibreTV（后端模块）
 
 import fs from 'node:fs';
 import os from 'node:os';
@@ -295,7 +295,7 @@ function findExpectedHash(sumsText, fileName) {
   return null;
 }
 
-// 下载 + 校验 + 解压到 `~/.mackit/libretv/<版本>/`。
+// 下载 + 校验 + 解压到 `~/.rimekit/libretv/<版本>/`。
 async function prepareVersion(ctx, rel) {
   const version = rel.version;
   const target = versionDir(version);
@@ -303,7 +303,7 @@ async function prepareVersion(ctx, rel) {
     ctx.log('info', `v${version} 已存在，跳过下载`);
     return version;
   }
-  const tmp = path.join(os.tmpdir(), `mackit-libretv-${version}-${Date.now()}.tar.gz`);
+  const tmp = path.join(os.tmpdir(), `rimekit-libretv-${version}-${Date.now()}.tar.gz`);
   try {
     const sizeHint = rel.asset.size ? `（${(rel.asset.size / 1024 / 1024).toFixed(1)} MB）` : '';
     ctx.log('info', `下载 ${rel.asset.name}${sizeHint}…`);
@@ -430,8 +430,8 @@ async function stopVersion(ctx) {
     clearPid(pid);
     const port = probePort(st);
     if (await probeStatus(port)) {
-      ctx.log('warn', `端口 ${port} 上仍有服务响应，但不是 MacKit 启动的，不做处理`);
-      throw new AppError(ERR.SKIP, `端口 ${port} 上的实例不是 MacKit 启动的`);
+      ctx.log('warn', `端口 ${port} 上仍有服务响应，但不是 RimeKit 启动的，不做处理`);
+      throw new AppError(ERR.SKIP, `端口 ${port} 上的实例不是 RimeKit 启动的`);
     }
     throw new AppError(ERR.SKIP, '服务未在运行');
   }
@@ -717,7 +717,7 @@ async function collectStatus() {
     password: st.password,
     lan: st.lan,
     running,
-    /** 是 MacKit 拉起的实例（可以停） */
+    /** 是 RimeKit 拉起的实例（可以停） */
     managed: running && ours,
     /** 端口有响应但 pid 不是我们的（用户手动跑的 / 别的工具）→ 只能提示 */
     foreign: running && !ours,

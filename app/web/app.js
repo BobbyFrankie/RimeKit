@@ -1,4 +1,4 @@
-// MacKit · 前端外壳（无框架）
+// RimeKit · 前端外壳（无框架）
 
 import { fmtRel } from './reltime.js';
 // 模块清单（前后端共用一份；后端也 import 它决定加载哪些模块）
@@ -266,7 +266,7 @@ function openLogDrawer() { dom.logDrawer.classList.remove('logdrawer--collapsed'
 async function openLogFile() {
   const tid = state.currentTaskId || (state.task && state.task.id);
   const p = state.task && state.task.logPath;
-  const path = p || (tid ? `~/.mackit/logs/${tid}.log` : '');
+  const path = p || (tid ? `~/.rimekit/logs/${tid}.log` : '');
   await modal({
     title: '任务日志文件', body: el('div', {}, [
       el('p', { text: '日志已全量落盘（不受内存环形缓冲限制）。把下面这条路径粘到资源管理器地址栏即可定位：' }),
@@ -532,7 +532,7 @@ function syncHealthBanners() {
       text: state.running
         ? '后端代码已更新 —— 当前有任务在运行，任务结束后服务会自动重启。'
         : (frontStale
-          ? 'MacKit 已更新 —— 服务会自动重启，前后端一起生效（也可点右侧立即重启）。'
+          ? 'RimeKit 已更新 —— 服务会自动重启，前后端一起生效（也可点右侧立即重启）。'
           : '后端代码已更新 —— 服务会在空闲时自动重启（也可点右侧立即重启）。'),
       sub: `变更：${list}${frontStale ? ' · 重启后页面会自动刷新，无需再手动刷新' : ''}`,
       action: '立即重启',
@@ -558,7 +558,7 @@ function showVeil(title, text) {
   if (dom.veilTitle) dom.veilTitle.textContent = title;
   if (dom.veilText) dom.veilText.textContent = text;
   dom.shutdownVeil.hidden = false;
-  // 用户很可能马上又从启动台把 MacKit 点开，而浏览器复用的正是这个标签页。
+  // 用户很可能马上又从启动台把 RimeKit 点开，而浏览器复用的正是这个标签页。
   // 常规轮询 15s 太慢（会让人以为点了没反应），遮罩期间把探测间隔压到 2s。
   if (!veilPollTimer) veilPollTimer = setInterval(pollHealth, 2000);
 }
@@ -578,14 +578,14 @@ async function shutdown() {
   }
   try { await api('POST', '/api/shutdown'); } catch { /* 服务可能已退出 */ }
   // 只留一行：遮罩正文由这里全权负责（index.html 里不再另有一句静态文案，避免重复显示）
-  showVeil('服务已关闭', 'MacKit 后台服务已停止，可以关闭此标签页。');
+  showVeil('服务已关闭', 'RimeKit 后台服务已停止，可以关闭此标签页。');
 }
 
 // 受控重启：后端会先拉起一个 detached 的新服务进程，再退出旧进程。
 async function restartService() {
   const running = state.running && state.task;
   const okd = await confirmDialog({
-    title: running ? '有任务正在运行' : '重启 MacKit 服务？',
+    title: running ? '有任务正在运行' : '重启 RimeKit 服务？',
     body: el('div', {}, [
       el('p', { text: running ? `重启服务将终止「${state.task.title}」。` : '将用磁盘上的最新代码重新启动后台服务，页面会自动刷新。' }),
       el('p', { class: 'muted', text: running ? '取消后已完成的步骤不会回滚。' : '服务会重启约 1–3 秒；正在跑的任务（若有）会被终止。' }),
@@ -594,7 +594,7 @@ async function restartService() {
   });
   if (!okd) return;
   try { await api('POST', '/api/restart'); } catch (err) { toast('err', err.message || '重启请求失败'); return; }
-  showVeil('正在重启 MacKit…', '后台服务正在用最新代码重新启动，页面会自动刷新。若 10 秒后仍未恢复，请重新双击「启动.cmd」。');
+  showVeil('正在重启 RimeKit…', '后台服务正在用最新代码重新启动，页面会自动刷新。若 10 秒后仍未恢复，请重新双击「启动.cmd」。');
 }
 
 // 路由 + 视图注册
@@ -731,12 +731,12 @@ async function initUpdateChip(force = false) {
 /** 二次确认后执行自更新（失败由 runTask 内部 toast）。 */
 async function confirmUpdate(behind) {
   const ok = await confirmDialog({
-    title: '更新 MacKit？',
+    title: '更新 RimeKit？',
     confirmLabel: '更新',
     body: el('div', {}, [
       el('div', { class: 'muted', text: `将从远端拉取 ${behind} 个新提交（git pull --ff-only）。` }),
       el('div', { class: 'muted section', text: '本地未提交的改动不会被丢弃：遇到冲突 git 会拒绝，日志里会列出受影响的文件。' }),
-      el('div', { class: 'muted section', text: '更新完成后需要重启服务（顶栏「关闭服务」后重新打开 MacKit）。' }),
+      el('div', { class: 'muted section', text: '更新完成后需要重启服务（顶栏「关闭服务」后重新打开 RimeKit）。' }),
     ]),
   });
   if (!ok) return;

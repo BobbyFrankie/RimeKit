@@ -9,6 +9,7 @@ import path from 'node:path';
 import os from 'node:os';
 import { execFileSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
+import { resolveRimeDirWin, resolveWeaselHome } from './windows-paths.js';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -21,14 +22,14 @@ export const WEB_DIR = path.join(APP_DIR, 'web');
 
 export const HOME = os.homedir();
 /** 数据根目录；启动器与 server.js 都要写同一个 server.out，因此必须共用 */
-export const MACKIT_DIR = path.join(HOME, '.mackit');
-export const RUNTIME_JSON = path.join(MACKIT_DIR, 'runtime.json');
-export const LOGS_DIR = path.join(MACKIT_DIR, 'logs');
-export const HISTORY_DIR = path.join(MACKIT_DIR, 'history');
-export const WEBDAV_JSON = path.join(MACKIT_DIR, 'webdav.json');
+export const RIMEKIT_DIR = path.join(HOME, '.rimekit');
+export const RUNTIME_JSON = path.join(RIMEKIT_DIR, 'runtime.json');
+export const LOGS_DIR = path.join(RIMEKIT_DIR, 'logs');
+export const HISTORY_DIR = path.join(RIMEKIT_DIR, 'history');
+export const WEBDAV_JSON = path.join(RIMEKIT_DIR, 'webdav.json');
 /** 已安装的万象发行版 id（Pro 各包主方案同为 wanxiang_pro，靠它区分辅助码版本） */
-export const WANXIANG_EDITION = path.join(MACKIT_DIR, 'wanxiang-edition');
-export const CACHE_DIR = path.join(MACKIT_DIR, 'cache');
+export const WANXIANG_EDITION = path.join(RIMEKIT_DIR, 'wanxiang-edition');
+export const CACHE_DIR = path.join(RIMEKIT_DIR, 'cache');
 
 const regQuery = (key, name) => {
   if (!IS_WIN) return null;
@@ -43,41 +44,8 @@ const regQuery = (key, name) => {
   }
 };
 
-/** Windows：小狼毫的用户数据目录（Weasel 设置里可改，所以必须问注册表）。 */
-function resolveRimeDirWin() {
-  const fromReg = regQuery('HKCU\\Software\\Rime\\Weasel', 'RimeUserDir');
-  const fallback = path.join(process.env.APPDATA || path.join(HOME, 'AppData', 'Roaming'), 'Rime');
-  for (const c of [fromReg, fallback]) {
-    if (c && fs.existsSync(c)) return c;
-  }
-  return fromReg || fallback;
-}
-
-/** Windows：小狼毫安装目录（官方装在 ...\Rime\weasel-<ver>\，版本号会变，只能扫）。 */
-function resolveWeaselHome() {
-  const roots = [
-    process.env.ProgramFiles && path.join(process.env.ProgramFiles, 'Rime'),
-    'C:\\Program Files\\Rime',
-    process.env['ProgramFiles(x86)'] && path.join(process.env['ProgramFiles(x86)'], 'Rime'),
-  ].filter(Boolean);
-  for (const root of roots) {
-    if (!fs.existsSync(root)) continue;
-    let names = [];
-    try { names = fs.readdirSync(root); } catch { names = []; }
-    const dirs = names
-      .filter((n) => /^weasel-\d/i.test(n))
-      .map((n) => path.join(root, n))
-      .filter((d) => fs.existsSync(path.join(d, 'WeaselServer.exe')))
-      .sort((a, b) => b.localeCompare(a, 'en', { numeric: true }));
-    if (dirs.length > 0) return dirs[0];
-    if (fs.existsSync(path.join(root, 'WeaselServer.exe'))) return root;
-  }
-  const fromReg = regQuery('HKLM\\SOFTWARE\\WOW6432Node\\Rime\\Weasel', 'InstallDir');
-  return fromReg || 'C:\\Program Files\\Rime';
-}
-
 // Rime 用户目录
-export const RIME_DIR = IS_WIN ? resolveRimeDirWin() : path.join(HOME, 'Library', 'Rime');
+export const RIME_DIR = IS_WIN ? resolveRimeDirWin({ regQuery, exists: fs.existsSync, appData: process.env.APPDATA || path.join(HOME, 'AppData', 'Roaming') }) : path.join(HOME, 'Library', 'Rime');
 /** 前端外观配置（整份由本应用 patch 的那两个文件） */
 export const RIME_CUSTOM = path.join(RIME_DIR, IS_WIN ? 'weasel.custom.yaml' : 'squirrel.custom.yaml');
 export const RIME_SQUIRREL = path.join(RIME_DIR, IS_WIN ? 'weasel.yaml' : 'squirrel.yaml');
@@ -88,7 +56,7 @@ export const RIME_DEFAULT_CUSTOM = path.join(RIME_DIR, 'default.custom.yaml');
 export const RIME_USER_YAML = path.join(RIME_DIR, 'user.yaml');
 
 // —— 输入法前端本体 ——
-export const WEASEL_HOME = IS_WIN ? resolveWeaselHome() : null;
+export const WEASEL_HOME = IS_WIN ? resolveWeaselHome({ regQuery, exists: fs.existsSync, readdir: fs.readdirSync, env: process.env }) : null;
 /** Windows：Weasel 服务进程（判定「小狼毫在不在」的唯一依据） */
 export const WEASEL_SERVER = IS_WIN ? path.join(WEASEL_HOME, 'WeaselServer.exe') : null;
 /** Windows：部署程序，等价于 Squirrel --reload */
@@ -116,10 +84,10 @@ export const REPO_DIR = path.resolve(APP_DIR, '..');
 export const GIT_DIR = path.join(REPO_DIR, '.git');
 
 // LibreTV
-export const LIBRETV_DIR = path.join(MACKIT_DIR, 'libretv');
+export const LIBRETV_DIR = path.join(RIMEKIT_DIR, 'libretv');
 export const LIBRETV_STATE_JSON = path.join(LIBRETV_DIR, 'state.json');
 export const LIBRETV_LOG = path.join(LIBRETV_DIR, 'libretv.log');
-/** 避开 8080（LibreTV 默认）与 18080（MacKit） */
+/** 避开 8080（LibreTV 默认）与 18080（RimeKit） */
 export const LIBRETV_DEFAULT_PORT = 19080;
 
 export function exists(p) {
@@ -190,9 +158,12 @@ const SYSTEM32 = path.join(SYSTEM_ROOT, 'System32');
 // Windows 下 git 允许缺省：只有「自更新 / 查雾凇上游 HEAD」会用到，缺了就在界面上报错。
 export const GIT_BIN = IS_WIN
   ? (firstExisting([
+    firstOnPath('git'),
+    'D:\\Program Files\\Git\\cmd\\git.exe',
+    'D:\\Program Files (x86)\\Git\\cmd\\git.exe',
     process.env.ProgramFiles && path.join(process.env.ProgramFiles, 'Git', 'cmd', 'git.exe'),
     process.env.ProgramFiles && path.join(process.env.ProgramFiles, 'Git', 'bin', 'git.exe'),
-    firstOnPath('git'),
+    process.env['ProgramFiles(x86)'] && path.join(process.env['ProgramFiles(x86)'], 'Git', 'cmd', 'git.exe'),
   ].filter(Boolean), 'git.exe'))
   : firstExisting(['/usr/bin/git'], '/usr/bin/git');
 export const XATTR_BIN = firstExisting(['/usr/bin/xattr'], '/usr/bin/xattr');
@@ -277,14 +248,14 @@ let dirModeFixed = false;
 
 /** 幂等创建数据目录；权限只在进程内收紧一次（ensureDirs 每写一行日志都会被调用） */
 export function ensureDirs() {
-  for (const dir of [MACKIT_DIR, LOGS_DIR, HISTORY_DIR, CACHE_DIR]) {
+  for (const dir of [RIMEKIT_DIR, LOGS_DIR, HISTORY_DIR, CACHE_DIR]) {
     fs.mkdirSync(dir, { recursive: true, mode: 0o700 });
   }
   if (dirModeFixed) return;
   dirModeFixed = true;
   // POSIX 权限位在 Windows 上无意义（chmod 只改只读位），直接跳过
   if (IS_WIN) return;
-  for (const dir of [MACKIT_DIR, LOGS_DIR, HISTORY_DIR, CACHE_DIR]) {
+  for (const dir of [RIMEKIT_DIR, LOGS_DIR, HISTORY_DIR, CACHE_DIR]) {
     try { fs.chmodSync(dir, 0o700); } catch { /* 目录可能不属于当前用户，chmod 失败不致命 */ }
   }
 }
