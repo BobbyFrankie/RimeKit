@@ -9,6 +9,7 @@ import path from 'node:path';
 import os from 'node:os';
 import { execFileSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
+import { resolveRimeDirWin, resolveWeaselHome } from './windows-paths.js';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -43,41 +44,8 @@ const regQuery = (key, name) => {
   }
 };
 
-/** Windows：小狼毫的用户数据目录（Weasel 设置里可改，所以必须问注册表）。 */
-function resolveRimeDirWin() {
-  const fromReg = regQuery('HKCU\\Software\\Rime\\Weasel', 'RimeUserDir');
-  const fallback = path.join(process.env.APPDATA || path.join(HOME, 'AppData', 'Roaming'), 'Rime');
-  for (const c of [fromReg, fallback]) {
-    if (c && fs.existsSync(c)) return c;
-  }
-  return fromReg || fallback;
-}
-
-/** Windows：小狼毫安装目录（官方装在 ...\Rime\weasel-<ver>\，版本号会变，只能扫）。 */
-function resolveWeaselHome() {
-  const roots = [
-    process.env.ProgramFiles && path.join(process.env.ProgramFiles, 'Rime'),
-    'C:\\Program Files\\Rime',
-    process.env['ProgramFiles(x86)'] && path.join(process.env['ProgramFiles(x86)'], 'Rime'),
-  ].filter(Boolean);
-  for (const root of roots) {
-    if (!fs.existsSync(root)) continue;
-    let names = [];
-    try { names = fs.readdirSync(root); } catch { names = []; }
-    const dirs = names
-      .filter((n) => /^weasel-\d/i.test(n))
-      .map((n) => path.join(root, n))
-      .filter((d) => fs.existsSync(path.join(d, 'WeaselServer.exe')))
-      .sort((a, b) => b.localeCompare(a, 'en', { numeric: true }));
-    if (dirs.length > 0) return dirs[0];
-    if (fs.existsSync(path.join(root, 'WeaselServer.exe'))) return root;
-  }
-  const fromReg = regQuery('HKLM\\SOFTWARE\\WOW6432Node\\Rime\\Weasel', 'InstallDir');
-  return fromReg || 'C:\\Program Files\\Rime';
-}
-
 // Rime 用户目录
-export const RIME_DIR = IS_WIN ? resolveRimeDirWin() : path.join(HOME, 'Library', 'Rime');
+export const RIME_DIR = IS_WIN ? resolveRimeDirWin({ regQuery, exists: fs.existsSync, appData: process.env.APPDATA || path.join(HOME, 'AppData', 'Roaming') }) : path.join(HOME, 'Library', 'Rime');
 /** 前端外观配置（整份由本应用 patch 的那两个文件） */
 export const RIME_CUSTOM = path.join(RIME_DIR, IS_WIN ? 'weasel.custom.yaml' : 'squirrel.custom.yaml');
 export const RIME_SQUIRREL = path.join(RIME_DIR, IS_WIN ? 'weasel.yaml' : 'squirrel.yaml');
@@ -88,7 +56,7 @@ export const RIME_DEFAULT_CUSTOM = path.join(RIME_DIR, 'default.custom.yaml');
 export const RIME_USER_YAML = path.join(RIME_DIR, 'user.yaml');
 
 // —— 输入法前端本体 ——
-export const WEASEL_HOME = IS_WIN ? resolveWeaselHome() : null;
+export const WEASEL_HOME = IS_WIN ? resolveWeaselHome({ regQuery, exists: fs.existsSync, readdir: fs.readdirSync, env: process.env }) : null;
 /** Windows：Weasel 服务进程（判定「小狼毫在不在」的唯一依据） */
 export const WEASEL_SERVER = IS_WIN ? path.join(WEASEL_HOME, 'WeaselServer.exe') : null;
 /** Windows：部署程序，等价于 Squirrel --reload */
@@ -190,9 +158,12 @@ const SYSTEM32 = path.join(SYSTEM_ROOT, 'System32');
 // Windows 下 git 允许缺省：只有「自更新 / 查雾凇上游 HEAD」会用到，缺了就在界面上报错。
 export const GIT_BIN = IS_WIN
   ? (firstExisting([
+    firstOnPath('git'),
+    'D:\\Program Files\\Git\\cmd\\git.exe',
+    'D:\\Program Files (x86)\\Git\\cmd\\git.exe',
     process.env.ProgramFiles && path.join(process.env.ProgramFiles, 'Git', 'cmd', 'git.exe'),
     process.env.ProgramFiles && path.join(process.env.ProgramFiles, 'Git', 'bin', 'git.exe'),
-    firstOnPath('git'),
+    process.env['ProgramFiles(x86)'] && path.join(process.env['ProgramFiles(x86)'], 'Git', 'cmd', 'git.exe'),
   ].filter(Boolean), 'git.exe'))
   : firstExisting(['/usr/bin/git'], '/usr/bin/git');
 export const XATTR_BIN = firstExisting(['/usr/bin/xattr'], '/usr/bin/xattr');

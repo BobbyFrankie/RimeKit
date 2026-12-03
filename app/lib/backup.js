@@ -218,7 +218,7 @@ const actions = {
           },
         },
         {
-          id: 'stop', title: '关闭鼠须管',
+          id: 'stop', title: paths.IS_WIN ? '关闭小狼毫' : '关闭鼠须管',
           run: async (ctx) => { await stopSquirrel(ctx); },
         },
         {

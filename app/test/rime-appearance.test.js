@@ -1,9 +1,10 @@
 /**
  * Rime 外观解析单测（纯函数）。
  *
- * 两个坑都在这里锁住：
+ * 锁住核心行为：
  *   1. 扁平（`style/color_scheme: x`）与嵌套（`style:` → `color_scheme: x`）两种写法都要认；
- *   2. **注释行不算当前值** —— `# style/color_scheme: aqua` 不能被当成生效中的皮肤。
+ *   2. Windows 小狼毫（Weasel）的 `style/horizontal` + `style/vertical_text` 布尔写法及带引号键名都要认；
+ *   3. **注释行不算当前值** —— `# style/color_scheme: aqua` 不能被当成生效中的皮肤。
  */
 import test from 'node:test';
 import assert from 'node:assert/strict';
@@ -17,7 +18,13 @@ test('扁平写法', () => {
     '  style/text_orientation: horizontal',
     '',
   ].join('\n'));
-  assert.deepEqual(a, { skin: 'apathy', layout: 'linear', orientation: 'horizontal' });
+  assert.deepEqual(a, {
+    skin: 'apathy',
+    layout: 'linear',
+    orientation: 'horizontal',
+    horizontal: null,
+    verticalText: null,
+  });
 });
 
 test('嵌套写法', () => {
@@ -29,7 +36,30 @@ test('嵌套写法', () => {
     '    text_orientation: vertical',
     '',
   ].join('\n'));
-  assert.deepEqual(a, { skin: 'ink', layout: 'stacked', orientation: 'vertical' });
+  assert.deepEqual(a, {
+    skin: 'ink',
+    layout: 'stacked',
+    orientation: 'vertical',
+    horizontal: null,
+    verticalText: null,
+  });
+});
+
+test('Weasel 布尔写法（含双引号键名）', () => {
+  const a = parseRimeAppearance([
+    'patch:',
+    '  "style/color_scheme": aqua',
+    '  "style/horizontal": true',
+    '  "style/vertical_text": false',
+    '',
+  ].join('\n'));
+  assert.deepEqual(a, {
+    skin: 'aqua',
+    layout: 'linear',
+    orientation: 'horizontal',
+    horizontal: true,
+    verticalText: false,
+  });
 });
 
 test('注释行不算当前值；缺失回落 null', () => {
@@ -40,6 +70,7 @@ test('注释行不算当前值；缺失回落 null', () => {
 });
 
 test('空 / null 输入不抛错', () => {
-  assert.deepEqual(parseRimeAppearance(null), { skin: null, layout: null, orientation: null });
-  assert.deepEqual(parseRimeAppearance(''), { skin: null, layout: null, orientation: null });
+  const empty = { skin: null, layout: null, orientation: null, horizontal: null, verticalText: null };
+  assert.deepEqual(parseRimeAppearance(null), empty);
+  assert.deepEqual(parseRimeAppearance(''), empty);
 });

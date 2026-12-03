@@ -8,6 +8,7 @@ import * as paths from './lib/paths.js';
 import * as store from './lib/store.js';
 import * as runner from './lib/runner.js';
 import { AppError, ERR, toErrObj, hasLiveChildren, spawnDetached } from './lib/exec.js';
+import { DAV_ERR, urlHasCredentials, validateDavUrl } from './lib/webdav.js';
 import { parseReqUrl } from './lib/requrl.js';
 // 模块清单（web/ 下，前后端共用）：决定加载哪些模块、侧边栏有哪些入口。
 import { BACKEND_MODULES } from './web/modules.js';

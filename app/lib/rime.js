@@ -431,7 +431,7 @@ function readGrammarModels() {
       .filter((f) => f.endsWith('.gram'))
       .map((f) => {
         let size = 0;
-        try { size = fs.statSync(paths.RIME_DIR + '/' + f).size; } catch { /* 文件刚被删等，忽略 */ }
+        try { size = fs.statSync(path.join(paths.RIME_DIR, f)).size; } catch { /* 文件刚被删等，忽略 */ }
         return { name: f, size };
       })
       .sort((a, b) => a.name.localeCompare(b.name));
@@ -1019,7 +1019,7 @@ const GRAMMAR_MODEL_NAME = 'wanxiang-lts-zh-hans.gram';
 const GRAMMAR_REPO = 'amzxyz/rime-wanxiang-data';
 const GRAMMAR_MODEL_URL = `https://github.com/${GRAMMAR_REPO}/releases/download/LTS/${GRAMMAR_MODEL_NAME}`;
 const GRAMMAR_RELEASE_API = `https://api.github.com/repos/${GRAMMAR_REPO}/releases/tags/LTS`;
-function grammarModelPath() { return paths.RIME_DIR + '/' + GRAMMAR_MODEL_NAME; }
+function grammarModelPath() { return path.join(paths.RIME_DIR, GRAMMAR_MODEL_NAME); }
 
 // —— 语法模型开关（按方案独立）——
 // 模型文件是共享的一个 .gram，但「用不用」写在每个方案自己的配置里：
@@ -1672,7 +1672,7 @@ const actions = {
             ensureSchemaVisible(ctx, schema, '万象拼音');
             if (schema) {
               ctx.log('info', `按 F4 或 Ctrl+~ 选「${WANXIANG_SCHEMA_NAMES[schema] || '万象拼音'}」`);
-              if (riceInstalledSchema()) ctx.log('info', '雾凇拼音仍在方案选单里，随时可按 F4 切过去');
+              if (riceInstalledSchema()) ctx.log('info', '检测到雾凇方案文件，请检查 F4 选单与部署结果');
             }
           },
         },

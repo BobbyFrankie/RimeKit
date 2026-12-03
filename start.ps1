@@ -1,5 +1,5 @@
-﻿# MacKit Windows 启动器：找 node → 起服务 → 开浏览器（不需要管理员权限）
-# 用法：双击 启动.cmd，或在 PowerShell 里执行 powershell -ExecutionPolicy Bypass -File 启动.ps1
+﻿# RimeKit Windows 启动器：找 node → 起服务 → 开浏览器（不需要管理员权限）
+# 用法：双击 启动.cmd，或在 PowerShell 里执行 powershell -ExecutionPolicy Bypass -File start.ps1
 
 $ErrorActionPreference = 'Stop'
 $root = Split-Path -Parent $MyInvocation.MyCommand.Path
@@ -9,17 +9,21 @@ $port = 18080
 $url = "http://127.0.0.1:$port"
 
 function Find-Node {
+  # 优先使用系统 PATH 中已配置好的 node（兼容 C盘/D盘自定义安装、nvm-windows、fnm、Volta 等）
+  $cmd = Get-Command node.exe -ErrorAction SilentlyContinue
+  if ($cmd -and $cmd.Source -and (Test-Path -LiteralPath $cmd.Source)) { return $cmd.Source }
+
   $candidates = @(
     (Join-Path $root 'runtime\node.exe'),
     (Join-Path $env:ProgramFiles 'nodejs\node.exe'),
     (Join-Path ${env:ProgramFiles(x86)} 'nodejs\node.exe'),
-    (Join-Path $env:LOCALAPPDATA 'Programs\nodejs\node.exe')
+    (Join-Path $env:LOCALAPPDATA 'Programs\nodejs\node.exe'),
+    'D:\Program Files\nodejs\node.exe',
+    'D:\Program Files (x86)\nodejs\node.exe'
   )
   foreach ($c in $candidates) {
     if ($c -and (Test-Path -LiteralPath $c)) { return $c }
   }
-  $cmd = Get-Command node.exe -ErrorAction SilentlyContinue
-  if ($cmd) { return $cmd.Source }
   return $null
 }
 
