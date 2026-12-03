@@ -1,4 +1,4 @@
-// MacKit · 零依赖 WebDAV 客户端
+// RimeKit · 零依赖 WebDAV 客户端
 
 import http from 'node:http';
 import https from 'node:https';
@@ -17,10 +17,10 @@ export const DAV_ERR = Object.freeze({
   NAME: 'WEBDAV_NAME',               // 文件名不合法（守卫拦截）
 });
 
-const REMOTE_FOLDER = 'MacKit';
+const REMOTE_FOLDER = 'rimekit';
 
 /** 备份文件名精确正则（删除 / 恢复前必经守卫）。 */
-const BACKUP_NAME_RE = /^mackit-backup-\d{8}-\d{6}\.json$/;
+const BACKUP_NAME_RE = /^rimekit-backup-\d{8}-\d{6}\.json$/;
 
 /** PROPFIND 请求体（只取需要的三个属性）。 */
 const PROPFIND_BODY =
@@ -46,15 +46,15 @@ function buildBasicAuth(username, password) {
 
 function pad2(n) { return String(n).padStart(2, '0'); }
 
-// 生成本地时间戳备份文件名：`mackit-backup-YYYYMMDD-HHMMSS.json`（本地时间，
+// 生成本地时间戳备份文件名：`rimekit-backup-YYYYMMDD-HHMMSS.json`（本地时间，
 export function buildBackupName(date = new Date()) {
   const d = date instanceof Date ? date : new Date(date);
   const stamp = `${d.getFullYear()}${pad2(d.getMonth() + 1)}${pad2(d.getDate())}`
     + `-${pad2(d.getHours())}${pad2(d.getMinutes())}${pad2(d.getSeconds())}`;
-  return `mackit-backup-${stamp}.json`;
+  return `rimekit-backup-${stamp}.json`;
 }
 
-// 是否为 MacKit 标准备份文件名（严格守卫：拒不合法名）。
+// 是否为 RimeKit 标准备份文件名（严格守卫：拒不合法名）。
 export function isAllowedBackupName(name) {
   return typeof name === 'string' && BACKUP_NAME_RE.test(name);
 }
@@ -62,7 +62,7 @@ export function isAllowedBackupName(name) {
 // 解析备份文件名内嵌的本地时间。
 function parseBackupName(name) {
   if (!isAllowedBackupName(name)) return null;
-  const m = /^mackit-backup-(\d{4})(\d{2})(\d{2})-(\d{2})(\d{2})(\d{2})\.json$/.exec(name);
+  const m = /^rimekit-backup-(\d{4})(\d{2})(\d{2})-(\d{2})(\d{2})(\d{2})\.json$/.exec(name);
   if (!m) return null;
   const [, y, mo, d, h, mi, s] = m;
   const ts = new Date(Number(y), Number(mo) - 1, Number(d), Number(h), Number(mi), Number(s)).getTime();
@@ -104,7 +104,7 @@ function parseDavUrl(raw, label = 'WebDAV 地址') {
   }
   if (u.search || u.hash) {
     throw new AppError(DAV_ERR.CONFIG, `${label}不要带查询串或 # 片段`,
-      '请只填到目录为止（例如 https://nas.local/dav/MacKit）');
+      '请只填到目录为止（例如 https://nas.local/dav/rimekit）');
   }
   return u;
 }
@@ -402,7 +402,7 @@ function cfgAuth(cfg, opts) {
   };
 }
 
-// 计算远程集合的绝对 URL：`ensureTrailingSlash(url) + 'MacKit/'`。
+// 计算远程集合的绝对 URL：`ensureTrailingSlash(url) + 'rimekit/'`。
 export function remoteDirUrl(cfg) {
   const base = String(cfg && cfg.url ? cfg.url : '').trim();
   if (!base) throw new AppError(DAV_ERR.CONFIG, '请先在「WebDAV 设置」中填写服务器地址');

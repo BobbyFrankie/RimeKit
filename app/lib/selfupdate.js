@@ -1,4 +1,4 @@
-// MacKit · 自更新（后端模块）
+// RimeKit · 自更新（后端模块）
 
 import * as paths from './paths.js';
 import * as store from './store.js';
@@ -110,7 +110,7 @@ async function computeRemote() {
   let fetchOk = false;
   let fetchError = null;
   try {
-    await gitOrThrow(exec.run, '检查 MacKit 更新', ['fetch', '--prune', 'origin'], {
+    await gitOrThrow(exec.run, '检查 RimeKit 更新', ['fetch', '--prune', 'origin'], {
       cwd: paths.REPO_DIR, timeoutMs: CHECK_FETCH_TIMEOUT_MS,
     });
     fetchOk = true;
@@ -137,7 +137,7 @@ async function computeRemote() {
   return { value, cached: false };
 }
 
-// MacKit 自身的更新状态（总览那颗按钮的数据源）。
+// RimeKit 自身的更新状态（总览那颗按钮的数据源）。
 export async function queryStatus(opts = {}) {
   const base = {
     managed: false, repo: paths.REPO_DIR, branch: null, remote: null,
@@ -168,10 +168,10 @@ export async function queryStatus(opts = {}) {
 }
 
 // 动作
-/** 「检查并更新 MacKit」步骤：fetch → 比较 → pull --ff-only → 提示重启。 */
+/** 「检查并更新 RimeKit」步骤：fetch → 比较 → pull --ff-only → 提示重启。 */
 function updateStep() {
   return {
-    id: 'update', title: '检查并更新 MacKit',
+    id: 'update', title: '检查并更新 RimeKit',
     timeoutMs: 300_000,
     run: async (ctx) => {
       if (!paths.exists(paths.GIT_DIR)) {
@@ -237,7 +237,7 @@ function updateStep() {
 
       ctx.log('info', '执行：git pull --ff-only');
       try {
-        await gitOrThrow(ctx.exec.run, '更新 MacKit', ['pull', '--ff-only'], {
+        await gitOrThrow(ctx.exec.run, '更新 RimeKit', ['pull', '--ff-only'], {
           cwd: paths.REPO_DIR, timeoutMs: PULL_TIMEOUT_MS, onLine,
         });
       } catch (err) {
@@ -252,7 +252,7 @@ function updateStep() {
       const after = (await repoGit(['rev-parse', 'HEAD'])).stdout.trim();
       const head = await readCommit('HEAD');
       if (after && after !== before) {
-        ctx.log('ok', `MacKit 已更新：${before.slice(0, 7)} → ${after.slice(0, 7)}${head ? ` · ${head.subject}` : ''}`);
+        ctx.log('ok', `RimeKit 已更新：${before.slice(0, 7)} → ${after.slice(0, 7)}${head ? ` · ${head.subject}` : ''}`);
       } else {
         ctx.log('warn', 'git pull 已结束，但 HEAD 没有变化（可能已是最新）');
       }
@@ -267,9 +267,9 @@ function updateStep() {
 export default {
   id: 'selfupdate',
   actions: {
-    /** 检查并更新 MacKit 本体（fast-forward；不改用户的本地改动） */
+    /** 检查并更新 RimeKit 本体（fast-forward；不改用户的本地改动） */
     update: {
-      title: '更新 MacKit',
+      title: '更新 RimeKit',
       destructive: true,
       steps: () => [updateStep()],
     },

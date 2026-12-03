@@ -68,7 +68,7 @@ if (Test-Server) {
   Start-Sleep -Seconds 1
 } else {
   Write-Host '服务没起来，看看日志：' -ForegroundColor Red
-  $out = Join-Path $env:USERPROFILE '.mackit\server.out'
+  $out = Join-Path $env:USERPROFILE '.rimekit\server.out'
   if (Test-Path -LiteralPath $out) { Get-Content -LiteralPath $out -Tail 20 }
   Read-Host '按回车退出'
   exit 1

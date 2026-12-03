@@ -1,4 +1,4 @@
-// MacKit · 任务调度层
+// RimeKit · 任务调度层
 
 import { EventEmitter } from 'node:events';
 import crypto from 'node:crypto';

@@ -1,4 +1,4 @@
-// MacKit · Rime 输入法管家（后端模块）
+// RimeKit · Rime 输入法管家（后端模块）
 
 import fs from 'node:fs';
 import path from 'node:path';
@@ -580,9 +580,12 @@ function writeAppearanceConfig(ctx, skin, layoutDef) {
   ctx.log('ok', '外观配置已更新');
 }
 
-// —— 自定义外观：在 xx.custom.yaml 的 patch 里建一款 mackit_custom 皮肤 + 覆盖 style 数值 ——
-const CUSTOM_SCHEME_ID = 'mackit_custom';
-const CUSTOM_SCHEME_NAME = '自定义 · MacKit';
+// —— 自定义外观：在 xx.custom.yaml 的 patch 里建一款 rimekit_custom 皮肤 + 覆盖 style 数值 ——
+const CUSTOM_SCHEME_ID = 'rimekit_custom';
+// 旧版已写入用户配置的皮肤 ID：只用于识别，不自动改写用户文件。
+const LEGACY_CUSTOM_SCHEME_ID = 'mackit_custom';
+const isCustomScheme = (id) => id === CUSTOM_SCHEME_ID || id === LEGACY_CUSTOM_SCHEME_ID;
+const CUSTOM_SCHEME_NAME = '自定义 · RimeKit';
 const CUSTOM_STATE = path.join(paths.CACHE_DIR, 'custom-appearance.json');
 // 可调的 4 个数值项：字号 / 编号字号在 style 下，圆角 / 边框在 style.layout 下（Weasel 的真实结构）
 const CUSTOM_NUMS = Object.freeze([
@@ -708,7 +711,7 @@ async function queryCustomAppearance() {
   const fallbackId = (skins.schemes[0] && skins.schemes[0].id) || '';
   const base = (saved.base && skins.schemes.some((s) => s.id === saved.base))
     ? saved.base
-    : (activeId && activeId !== CUSTOM_SCHEME_ID ? activeId : fallbackId);
+    : (activeId && !isCustomScheme(activeId) ? activeId : fallbackId);
   const baseSkin = skins.schemes.find((s) => s.id === base)
     || skins.schemes.find((s) => s.id === activeId) || null;
   const seedColors = (baseSkin && baseSkin.colors) || {};
@@ -745,7 +748,7 @@ async function queryCustomAppearance() {
   return {
     schemeId: CUSTOM_SCHEME_ID,
     schemeName: CUSTOM_SCHEME_NAME,
-    active: activeId === CUSTOM_SCHEME_ID,
+    active: isCustomScheme(activeId),
     base,
     colors,
     nums,
@@ -765,8 +768,8 @@ function normalizeCustomInput(params) {
   const rawBase = String(params.base == null ? '' : params.base).trim();
   const activeId = readCurrentAppearance().skin || '';
   let base = rawBase;
-  if (!base || base === CUSTOM_SCHEME_ID || !skins.schemes.some((s) => s.id === base)) {
-    base = (activeId && activeId !== CUSTOM_SCHEME_ID) ? activeId : ((skins.schemes[0] && skins.schemes[0].id) || '');
+  if (!base || isCustomScheme(base) || !skins.schemes.some((s) => s.id === base)) {
+    base = (activeId && !isCustomScheme(activeId)) ? activeId : ((skins.schemes[0] && skins.schemes[0].id) || '');
   }
   const colors = {};
   const srcColors = params.colors && typeof params.colors === 'object' ? params.colors : {};
@@ -801,7 +804,7 @@ function writeCustomAppearance(ctx, state) {
   let text = readBeforeOverwrite(paths.RIME_CUSTOM);
   const prefix = `preset_color_schemes/${CUSTOM_SCHEME_ID}`;
   text = patchYaml(text, `${prefix}/name`, CUSTOM_SCHEME_NAME);
-  text = patchYaml(text, `${prefix}/author`, 'MacKit');
+  text = patchYaml(text, `${prefix}/author`, 'RimeKit');
   // 固定 abgr：同一个字面量换 format 就会整片错色，所以自己声明而不是跟着基准皮肤走
   text = patchYaml(text, `${prefix}/color_format`, 'abgr');
   for (const [field, hex] of Object.entries(state.colors)) {
@@ -872,7 +875,7 @@ function dictLocalState() {
  */
 async function githubApiJson(url, desc) {
   const res = await exec.run('curl', ['-sSL', '--max-time', '30',
-    '-H', 'User-Agent: MacKit', '-H', 'Accept: application/vnd.github+json', url],
+    '-H', 'User-Agent: RimeKit', '-H', 'Accept: application/vnd.github+json', url],
   { timeoutMs: 45_000 });
   const body = String(res.stdout || '');
   if (/rate limit exceeded/i.test(body)) {

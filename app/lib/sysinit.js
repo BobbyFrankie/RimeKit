@@ -1,4 +1,4 @@
-// MacKit · 系统初始化（后端模块）
+// RimeKit · 系统初始化（后端模块）
 
 import os from 'node:os';
 import * as exec from './exec.js';

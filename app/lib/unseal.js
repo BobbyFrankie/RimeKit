@@ -1,4 +1,4 @@
-// MacKit · 应用解隔离（后端模块）
+// RimeKit · 应用解隔离（后端模块）
 
 import fs from 'node:fs';
 import path from 'node:path';
@@ -209,16 +209,16 @@ async function mapLimit(items, limit, fn) {
 /** 图标缓存：`<path>:<mtimeMs>` → data URI（见 ICON_CACHE_MAX）。 */
 const iconCache = new Map();
 
-/** 上次硬杀（SIGKILL）可能留下 `.mackit-icon-*.png`；进程内第一次出图标前清一次超 1h 的孤儿。 */
+/** 上次硬杀（SIGKILL）可能留下 `.rimekit-icon-*.png`；进程内第一次出图标前清一次超 1h 的孤儿。 */
 let iconsSwept = false;
 function sweepOrphanIcons() {
   if (iconsSwept) return;
   iconsSwept = true;
   try {
     const cutoff = Date.now() - 60 * 60 * 1000;
-    for (const name of fs.readdirSync(paths.MACKIT_DIR)) {
-      if (!name.startsWith('.mackit-icon-') || !name.endsWith('.png')) continue;
-      const full = path.join(paths.MACKIT_DIR, name);
+    for (const name of fs.readdirSync(paths.RIMEKIT_DIR)) {
+      if (!name.startsWith('.rimekit-icon-') || !name.endsWith('.png')) continue;
+      const full = path.join(paths.RIMEKIT_DIR, name);
       try { if (fs.statSync(full).mtimeMs < cutoff) fs.rmSync(full, { force: true }); } catch { /* ignore */ }
     }
   } catch { /* 目录不存在 / 读不了都不影响图标生成 */ }
@@ -258,7 +258,7 @@ async function appIconDataUri(app) {
   if (!candidates.length) return null;
   candidates.sort((a, b) => b.size - a.size);
   const icns = candidates[0].full;
-  const tmp = path.join(paths.MACKIT_DIR, `.mackit-icon-${process.pid}-${Date.now()}.png`);
+  const tmp = path.join(paths.RIMEKIT_DIR, `.rimekit-icon-${process.pid}-${Date.now()}.png`);
   try {
     paths.ensureDirs();
     const r = await exec.run('sips', ['-s', 'format', 'png', icns, '--resampleHeightWidth', '128', '128', '--out', tmp], { timeoutMs: 15_000 });

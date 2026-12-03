@@ -1,4 +1,4 @@
-// MacKit · 备份中心 · WebDAV 备份（非路由模块）
+// RimeKit · 备份中心 · WebDAV 备份（非路由模块）
 
 // 构建「WebDAV 备份」区块（与页面其它卡同一视觉体系）。
 export function buildWebdavSection(ctx) {
@@ -258,7 +258,7 @@ function openSettingsModal(ctx) {
         ]),
         el('div', { class: 'muted', text: '勾选后将不校验证书，存在中间人风险；仅在自建 NAS 使用自签名证书时启用。' }),
       ]),
-      el('div', { class: 'muted', text: '备份会存到该地址下的 MacKit/ 目录；保存后会自动做一次连通性探测。' }),
+      el('div', { class: 'muted', text: '备份会存到该地址下的 rimekit/ 目录；保存后会自动做一次连通性探测。' }),
     );
 
     form = { urlInput, userInput, passInput, tlsChk };

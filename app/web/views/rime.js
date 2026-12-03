@@ -1,4 +1,4 @@
-// MacKit · Rime 输入法（视图）
+// RimeKit · Rime 输入法（视图）
 
 /** 平台差异：Windows = 小狼毫 Weasel，rimeKit = 鼠须管 Squirrel（后端 status.weaselHome 非空即 Windows） */
 const isWin = (s) => !!(s && s.weaselHome);
@@ -660,7 +660,7 @@ export default {
         confirmLabel: '下载并更新',
         body: el('div', {}, [
           el('p', { class: 'muted', text: `从 GitHub 拉 rime-ice main 快照，只把词典文件覆盖进 ${rimeDirLabel(S.status || {})}，然后重新部署。` }),
-          el('p', { class: 'muted section', text: `本地当前 ${d.version || '未知'}${d.upstream ? ` · 上游 ${fmtDay(Date.parse(d.upstream.date))}` : ''}；旧词典会先备份到 .mackit\\cache\\backup\\dict-<时间>` }),
+          el('p', { class: 'muted section', text: `本地当前 ${d.version || '未知'}${d.upstream ? ` · 上游 ${fmtDay(Date.parse(d.upstream.date))}` : ''}；旧词典会先备份到 .rimekit\\cache\\backup\\dict-<时间>` }),
           el('p', { class: 'muted section', text: '用户词库（*.userdb）、方案文件、你的 *.custom.yaml 都不会被覆盖。' }),
         ]),
       });
@@ -987,7 +987,7 @@ export default {
       // 字体：候选 / 编号 / 注释，输入框 + 本机字体下拉（datalist），改完即时换预览字体
       const fontRow = el('div', { class: 'row', style: 'gap:var(--space-4); flex-wrap:wrap' });
       const fontAttr = {
-        list: 'mackit-fonts', placeholder: 'Microsoft YaHei',
+        list: 'rimekit-fonts', placeholder: 'Microsoft YaHei',
         style: 'width:190px; padding:3px 6px; border:1px solid var(--border); border-radius:4px; background:var(--bg-elev); color:inherit',
       };
       for (const f of (c.fontFields || [])) {
@@ -1003,7 +1003,7 @@ export default {
         ]));
       }
       fontRow.append(el('span', { class: 'muted', style: 'font-size:11px', text: '（下拉是本机已装字体，也可手输）' }));
-      const fontDatalist = el('datalist', { id: 'mackit-fonts' });
+      const fontDatalist = el('datalist', { id: 'rimekit-fonts' });
       for (const name of (c.fontList || [])) fontDatalist.append(el('option', { value: name }));
 
       const preview = draftSkin();

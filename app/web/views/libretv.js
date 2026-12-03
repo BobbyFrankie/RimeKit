@@ -1,4 +1,4 @@
-// MacKit · LibreTV（视图）
+// RimeKit · LibreTV（视图）
 
 /** 状态轮询间隔（本地进程，5s 足够） */
 const POLL_MS = 5_000;
@@ -162,7 +162,7 @@ export default {
       }
       exitPwEdit();
       await refresh(false, true);
-      ui.toast('ok', s.running ? '密码已保存；当前实例不是 MacKit 启动的，需手动重启才生效' : '密码已更新，下次启动生效');
+      ui.toast('ok', s.running ? '密码已保存；当前实例不是 RimeKit 启动的，需手动重启才生效' : '密码已更新，下次启动生效');
     }
     /** 访问地址（复制 / 打开） */
     const urlText = el('code', { class: 'mono', text: '—' });
@@ -224,7 +224,7 @@ export default {
         el('span', { class: 'grow' }),
         btnUninstall,
       ]),
-      el('div', { class: 'muted', style: 'margin-top:var(--space-3); font-size:12px', text: '独立于 MacKit 运行：关闭 / 重启界面的不会中断正在播放的视频。卸载只删程序目录，浏览器里的观看记录不受影响。' }),
+      el('div', { class: 'muted', style: 'margin-top:var(--space-3); font-size:12px', text: '独立于 RimeKit 运行：关闭 / 重启界面的不会中断正在播放的视频。卸载只删程序目录，浏览器里的观看记录不受影响。' }),
     ]);
 
     // ② 端口与网络卡
@@ -268,7 +268,7 @@ export default {
         ]),
       ]),
       logBox,
-      el('div', { class: 'muted', text: 'server.js 的 stdout / stderr（Next.js 启动信息、请求错误等），保留在 ~/.mackit/libretv/libretv.log。' }),
+      el('div', { class: 'muted', text: 'server.js 的 stdout / stderr（Next.js 启动信息、请求错误等），保留在 ~/.rimekit/libretv/libretv.log。' }),
     ]);
 
     // 渲染
@@ -308,7 +308,7 @@ export default {
       if (!s.installed) val.state.textContent = '未安装';
       else if (!s.running) val.state.textContent = '未启动';
       else if (s.managed) val.state.textContent = '运行中';
-      else val.state.textContent = '运行中（不是 MacKit 启动的实例）';
+      else val.state.textContent = '运行中（不是 RimeKit 启动的实例）';
 
       val.version.textContent = s.version ? `v${s.version}${s.versionMismatch ? '（与记录不一致，建议重启）' : ''}` : '—';
       // 运行中改过端口时，配置端口与实际端口会不一样，两个都写出来
@@ -365,7 +365,7 @@ export default {
       // （局域网地址已单独成行，不再在这里重复一遍）
       let text = '';
       if (s.foreign) {
-        text = `端口 ${s.livePort || s.port} 上有服务在响应，但它不是 MacKit 启动的（没有记录的 pid）—— 本页只负责展示，不会去停它。`;
+        text = `端口 ${s.livePort || s.port} 上有服务在响应，但它不是 RimeKit 启动的（没有记录的 pid）—— 本页只负责展示，不会去停它。`;
       } else if (!s.node.exists) {
         text = `未找到 node（期望路径 ${s.node.bin}）：LibreTV 是 Node 程序，装一个 node 后才能启动。`;
       } else if (s.restartPending) {
@@ -468,12 +468,12 @@ export default {
 
     // 动作
     const ACTION_TEXT = {
-      install: { title: '安装 LibreTV？', body: '会从 GitHub 下载官方 standalone 包（约 9MB）并解压到 ~/.mackit/libretv/。下载是否走代理由系统层（如 Shadowrocket 的 TUN）决定。', confirmLabel: '安装' },
+      install: { title: '安装 LibreTV？', body: '会从 GitHub 下载官方 standalone 包（约 9MB）并解压到 ~/.rimekit/libretv/。下载是否走代理由系统层（如 Shadowrocket 的 TUN）决定。', confirmLabel: '安装' },
       start: null,
       stop: { title: '停止 LibreTV？', body: '正在播放的页面会立刻断开，需要重新打开。', confirmLabel: '停止' },
       restart: { title: '重启 LibreTV？', body: '服务会中断几秒，浏览器里的页面需要刷新。', confirmLabel: '重启' },
       update: { title: '更新 LibreTV？', body: '会下载上游最新版本并切换过去；新版本启动失败时自动回滚到当前版本，成功后清理旧版本目录。', confirmLabel: '更新' },
-      uninstall: { title: '卸载 LibreTV？', body: '会停止服务并删除 ~/.mackit/libretv/（程序本体 + 配置 + 日志）。浏览器里的观看记录不受影响。', confirmLabel: '卸载', danger: true },
+      uninstall: { title: '卸载 LibreTV？', body: '会停止服务并删除 ~/.rimekit/libretv/（程序本体 + 配置 + 日志）。浏览器里的观看记录不受影响。', confirmLabel: '卸载', danger: true },
     };
 
     async function doAction(action) {

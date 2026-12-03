@@ -22,14 +22,14 @@ export const WEB_DIR = path.join(APP_DIR, 'web');
 
 export const HOME = os.homedir();
 /** 数据根目录；启动器与 server.js 都要写同一个 server.out，因此必须共用 */
-export const MACKIT_DIR = path.join(HOME, '.mackit');
-export const RUNTIME_JSON = path.join(MACKIT_DIR, 'runtime.json');
-export const LOGS_DIR = path.join(MACKIT_DIR, 'logs');
-export const HISTORY_DIR = path.join(MACKIT_DIR, 'history');
-export const WEBDAV_JSON = path.join(MACKIT_DIR, 'webdav.json');
+export const RIMEKIT_DIR = path.join(HOME, '.rimekit');
+export const RUNTIME_JSON = path.join(RIMEKIT_DIR, 'runtime.json');
+export const LOGS_DIR = path.join(RIMEKIT_DIR, 'logs');
+export const HISTORY_DIR = path.join(RIMEKIT_DIR, 'history');
+export const WEBDAV_JSON = path.join(RIMEKIT_DIR, 'webdav.json');
 /** 已安装的万象发行版 id（Pro 各包主方案同为 wanxiang_pro，靠它区分辅助码版本） */
-export const WANXIANG_EDITION = path.join(MACKIT_DIR, 'wanxiang-edition');
-export const CACHE_DIR = path.join(MACKIT_DIR, 'cache');
+export const WANXIANG_EDITION = path.join(RIMEKIT_DIR, 'wanxiang-edition');
+export const CACHE_DIR = path.join(RIMEKIT_DIR, 'cache');
 
 const regQuery = (key, name) => {
   if (!IS_WIN) return null;
@@ -84,10 +84,10 @@ export const REPO_DIR = path.resolve(APP_DIR, '..');
 export const GIT_DIR = path.join(REPO_DIR, '.git');
 
 // LibreTV
-export const LIBRETV_DIR = path.join(MACKIT_DIR, 'libretv');
+export const LIBRETV_DIR = path.join(RIMEKIT_DIR, 'libretv');
 export const LIBRETV_STATE_JSON = path.join(LIBRETV_DIR, 'state.json');
 export const LIBRETV_LOG = path.join(LIBRETV_DIR, 'libretv.log');
-/** 避开 8080（LibreTV 默认）与 18080（MacKit） */
+/** 避开 8080（LibreTV 默认）与 18080（RimeKit） */
 export const LIBRETV_DEFAULT_PORT = 19080;
 
 export function exists(p) {
@@ -248,14 +248,14 @@ let dirModeFixed = false;
 
 /** 幂等创建数据目录；权限只在进程内收紧一次（ensureDirs 每写一行日志都会被调用） */
 export function ensureDirs() {
-  for (const dir of [MACKIT_DIR, LOGS_DIR, HISTORY_DIR, CACHE_DIR]) {
+  for (const dir of [RIMEKIT_DIR, LOGS_DIR, HISTORY_DIR, CACHE_DIR]) {
     fs.mkdirSync(dir, { recursive: true, mode: 0o700 });
   }
   if (dirModeFixed) return;
   dirModeFixed = true;
   // POSIX 权限位在 Windows 上无意义（chmod 只改只读位），直接跳过
   if (IS_WIN) return;
-  for (const dir of [MACKIT_DIR, LOGS_DIR, HISTORY_DIR, CACHE_DIR]) {
+  for (const dir of [RIMEKIT_DIR, LOGS_DIR, HISTORY_DIR, CACHE_DIR]) {
     try { fs.chmodSync(dir, 0o700); } catch { /* 目录可能不属于当前用户，chmod 失败不致命 */ }
   }
 }

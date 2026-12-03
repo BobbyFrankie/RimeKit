@@ -1,4 +1,4 @@
-// MacKit · 执行层（唯一子进程出口）
+// RimeKit · 执行层（唯一子进程出口）
 
 import { spawn, spawnSync } from 'node:child_process';
 import fs from 'node:fs';

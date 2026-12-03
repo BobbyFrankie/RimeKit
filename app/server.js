@@ -1,4 +1,4 @@
-// MacKit · HTTP 边界
+// RimeKit · HTTP 边界
 
 import http from 'node:http';
 import fs from 'node:fs';
@@ -22,7 +22,7 @@ function readVersion() {
 }
 const VERSION = readVersion();
 
-function log(...args) { console.log('[MacKit]', ...args); } // 被启动器重定向到 ~/.mackit/server.out
+function log(...args) { console.log('[RimeKit]', ...args); } // 被启动器重定向到 ~/.rimekit/server.out
 
 // 功能模块注册表（动态接入）
 const MODULE_FILES = Object.freeze(Object.fromEntries(BACKEND_MODULES.map((m) => [m.id, m.backend])));
@@ -258,7 +258,7 @@ const QUERY_ROUTES = Object.freeze([
   // 会真的去 GitHub 查一次 release（有可见的联网副作用）→ 必须由界面发起
   { path: '/api/rime/wanxiang', module: 'rime', query: 'wanxiang', guard: '查询万象拼音版本' },
   { path: '/api/rime/rice', module: 'rime', query: 'rice', guard: '查询雾凇拼音版本' },
-  // MacKit 自更新（force=1 绕过缓存）
+  // RimeKit 自更新（force=1 绕过缓存）
   {
     path: '/api/selfupdate/status', module: 'selfupdate', query: 'status',
     params: (url) => ({ force: url.searchParams.get('force') === '1' }),
@@ -405,8 +405,8 @@ async function handleApi(req, res, url) {
     return;
   }
 
-  // 受控重启：拉起一个新的 detached 服务进程后本进程退出（供「更新 MacKit 后立即重启」使用）。
-  // 语义上等于「关闭服务 + 重新双击 MacKit.command」，但不需要用户去 Dock / Finder 里操作。
+  // 受控重启：拉起一个新的 detached 服务进程后本进程退出（供「更新 RimeKit 后立即重启」使用）。
+  // 语义上等于「关闭服务 + 重新双击 RimeKit.command」，但不需要用户去 Dock / Finder 里操作。
   if (method === 'POST' && pathname === '/api/restart') {
     requireUiTriggered(req, '重启服务');
     if (restarting) throw new AppError(ERR.CMD_FAILED, '重启已在进行中，请稍候');
@@ -437,11 +437,11 @@ function checkApiOrigin(req) {
   if (o.host.toLowerCase() !== host.toLowerCase()) throw new AppError(ERR.FORBIDDEN, '来源不被允许');
 }
 
-// 要求该请求**确由 MacKit 界面发起**（用于带可见副作用的 GET 路由）。
+// 要求该请求**确由 RimeKit 界面发起**（用于带可见副作用的 GET 路由）。
 function requireUiTriggered(req, what) {
   const site = String(req.headers['sec-fetch-site'] || '').toLowerCase();
   if (site === 'same-origin' || site === 'none') return;
-  if (site) throw new AppError(ERR.FORBIDDEN, `仅允许从 MacKit 界面发起该操作（${what}）`);
+  if (site) throw new AppError(ERR.FORBIDDEN, `仅允许从 RimeKit 界面发起该操作（${what}）`);
   const origin = req.headers.origin;
   if (origin === undefined) return;
   checkApiOrigin(req);
@@ -681,8 +681,8 @@ async function restartService(reason = '手动') {
   removeRuntime(); // 先删自己那份（新进程会写它自己的），避免旧 pid 残留把启动器引到已死进程
 
   const serverJs = path.join(paths.APP_DIR, 'server.js');
-  // 续写启动器用的同一个日志文件（MacKit.command 里是 $MACKIT_DIR/server.out）
-  const outFile = path.join(paths.MACKIT_DIR, 'server.out');
+  // 续写启动器用的同一个日志文件（RimeKit.command 里是 $RIMEKIT_DIR/server.out）
+  const outFile = path.join(paths.RIMEKIT_DIR, 'server.out');
   let pid = 0;
   try {
     pid = spawnDetached('node', [serverJs], {
@@ -690,7 +690,7 @@ async function restartService(reason = '手动') {
       outFile,
       // 让新进程知道自己是「接替旧进程」起的：端口被短暂占住时它会在同一端口上重试，
       // 而不是顺延到 18081（顺延会让用户手里的地址失效）。
-      env: { MACKIT_RESTARTED: '1' },
+      env: { RIMEKIT_RESTARTED: '1' },
     });
   } catch (err) {
     log('拉起新服务进程失败：', err && err.message);
@@ -714,9 +714,9 @@ async function main() {
   let port = paths.DEFAULT_PORT;
   const maxPort = paths.DEFAULT_PORT + 50;
 
-  // 重启场景（MACKIT_RESTARTED=1）：旧进程刚释放端口，新进程可能抢跑几毫秒。
+  // 重启场景（RIMEKIT_RESTARTED=1）：旧进程刚释放端口，新进程可能抢跑几毫秒。
   // 此时**不能**顺延到 18081 —— 用户手里的地址/书签会全部失效，所以先在原端口重试几轮。
-  let restartRetries = process.env.MACKIT_RESTARTED === '1' ? 20 : 0;
+  let restartRetries = process.env.RIMEKIT_RESTARTED === '1' ? 20 : 0;
   server.on('error', (err) => {
     if (err && err.code === 'EADDRINUSE' && restartRetries > 0) {
       restartRetries -= 1;

@@ -1,4 +1,4 @@
-// MacKit · Git 全局配置 / 钥匙串凭据（唯一实现）
+// RimeKit · Git 全局配置 / 钥匙串凭据（唯一实现）
 
 import * as exec from './exec.js';
 

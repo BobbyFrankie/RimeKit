@@ -1,4 +1,4 @@
-// MacKit · 系统初始化（视图）
+// RimeKit · 系统初始化（视图）
 
 export default {
   id: 'sysinit',
